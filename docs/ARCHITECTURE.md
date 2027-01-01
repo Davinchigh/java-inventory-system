@@ -58,6 +58,8 @@ Storage talks to `Inventory` only through its public queries and through `restor
 The UI draws the window and collects what the user typed. It never edits a `Product` itself.
 
 * `InventoryApp` is the main window: layout, shortcuts, refresh, and the actions that call `Inventory` and then save.
+* `SummaryCards` shows the four totals above the table.
+* `RecentMovements` shows the latest few movements beside the table.
 * `ProductDialog` is the add and edit form.
 * `StockChangeDialog` asks for a quantity and a note when stock comes in or goes out.
 * `HistoryDialog` shows the full movement list.
