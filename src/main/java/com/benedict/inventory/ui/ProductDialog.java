@@ -23,7 +23,11 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 
-/** Form for adding a new product or editing an existing one's details. */
+/**
+ * Form for adding a new product or editing an existing one's details.
+ *
+ * The dialog returns the values the user typed. It does not add or update the product itself.
+ */
 class ProductDialog extends JDialog {
 
     /** What the user entered. Quantity is only used when adding. */
@@ -88,15 +92,15 @@ class ProductDialog extends JDialog {
     }
 
     static Optional<Values> showAdd(JFrame owner, List<String> categories) {
-        ProductDialog d = new ProductDialog(owner, "Add product", categories, null);
-        d.setVisible(true);
-        return Optional.ofNullable(d.result);
+        ProductDialog dialog = new ProductDialog(owner, "Add product", categories, null);
+        dialog.setVisible(true);
+        return Optional.ofNullable(dialog.result);
     }
 
     static Optional<Values> showEdit(JFrame owner, List<String> categories, Product product) {
-        ProductDialog d = new ProductDialog(owner, "Edit " + product.getName(), categories, product);
-        d.setVisible(true);
-        return Optional.ofNullable(d.result);
+        ProductDialog dialog = new ProductDialog(owner, "Edit " + product.getName(), categories, product);
+        dialog.setVisible(true);
+        return Optional.ofNullable(dialog.result);
     }
 
     private void submit() {
@@ -112,7 +116,9 @@ class ProductDialog extends JDialog {
         BigDecimal price;
         try {
             price = new BigDecimal(priceText.isEmpty() ? "0" : priceText);
-            if (price.signum() < 0) throw new NumberFormatException();
+            if (price.signum() < 0) {
+                throw new NumberFormatException();
+            }
         } catch (NumberFormatException e) {
             error("Enter the unit price as a number, for example 12.50.");
             return;
