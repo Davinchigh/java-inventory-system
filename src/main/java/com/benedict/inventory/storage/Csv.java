@@ -3,7 +3,12 @@ package com.benedict.inventory.storage;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Minimal CSV reading and writing: quotes fields that contain commas, quotes or line breaks. */
+/**
+ * Minimal CSV reading and writing for this app.
+ *
+ * Fields that contain commas or quotes are wrapped in quotes. Line breaks inside a field
+ * are turned into spaces, because the rest of the store reads one record per line.
+ */
 final class Csv {
 
     private Csv() {
@@ -12,7 +17,9 @@ final class Csv {
     static String joinLine(List<String> fields) {
         StringBuilder line = new StringBuilder();
         for (int i = 0; i < fields.size(); i++) {
-            if (i > 0) line.append(',');
+            if (i > 0) {
+                line.append(',');
+            }
             line.append(escape(fields.get(i)));
         }
         return line.toString();

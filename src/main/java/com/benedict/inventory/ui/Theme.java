@@ -57,58 +57,78 @@ public final class Theme {
     private static final Preferences PREFS = Preferences.userNodeForPackage(Theme.class);
     private static Theme current = new Theme(PREFS.getBoolean("dark", false));
 
+    /** The scheme the window is drawing with right now. */
     public static Theme current() {
         return current;
     }
 
+    /**
+     * Switches between light and dark and remembers the choice.
+     * The window rebuilds itself after this so every widget picks up the new colours.
+     */
     public static void toggle() {
         current = new Theme(!current.dark);
         PREFS.putBoolean("dark", current.dark);
         apply();
     }
 
-    /** For screenshots and tests: pick a scheme without touching the saved preference. */
+    /**
+     * Picks a scheme without touching the saved preference.
+     * Screenshots and tests use this so they do not overwrite the user's choice.
+     */
     public static void force(boolean dark) {
         current = new Theme(dark);
         apply();
     }
 
+    /** The app's sans-serif font at the given style and size. */
     public static Font font(int style, float size) {
         return new Font("SansSerif", style, 13).deriveFont(style, size);
     }
 
-    /** Puts the colours into Swing's defaults so dialogs, menus and scroll bars match. */
+    /**
+     * Puts the colours into Swing's defaults so dialogs, menus and scroll bars match.
+     * Custom widgets still paint themselves; this covers the stock Swing pieces.
+     */
     public static void apply() {
-        Theme t = current;
+        Theme theme = current;
         Font base = font(Font.PLAIN, 13f);
         for (Object key : UIManager.getLookAndFeelDefaults().keySet().toArray()) {
-            if (key instanceof String k && k.endsWith(".font")) UIManager.put(k, new FontUIResource(base));
+            if (key instanceof String k && k.endsWith(".font")) {
+                UIManager.put(k, new FontUIResource(base));
+            }
         }
         String[] panels = {"Panel.background", "OptionPane.background", "Viewport.background", "ScrollPane.background",
                 "SplitPane.background", "CheckBox.background", "Label.background", "Spinner.background"};
-        for (String k : panels) UIManager.put(k, new ColorUIResource(t.background));
+        for (String k : panels) {
+            UIManager.put(k, new ColorUIResource(theme.background));
+        }
         String[] fields = {"TextField.background", "FormattedTextField.background", "ComboBox.background", "List.background",
                 "Table.background", "TextArea.background"};
-        for (String k : fields) UIManager.put(k, new ColorUIResource(t.surface));
+        for (String k : fields) {
+            UIManager.put(k, new ColorUIResource(theme.surface));
+        }
         String[] texts = {"Label.foreground", "CheckBox.foreground", "TextField.foreground", "FormattedTextField.foreground",
                 "ComboBox.foreground", "List.foreground", "Table.foreground", "OptionPane.messageForeground", "TextArea.foreground",
                 "TitledBorder.titleColor", "Button.foreground"};
-        for (String k : texts) UIManager.put(k, new ColorUIResource(t.text));
-        UIManager.put("TextField.caretForeground", new ColorUIResource(t.text));
-        UIManager.put("FormattedTextField.caretForeground", new ColorUIResource(t.text));
-        UIManager.put("ComboBox.selectionBackground", new ColorUIResource(t.selection));
-        UIManager.put("ComboBox.selectionForeground", new ColorUIResource(t.text));
-        UIManager.put("List.selectionBackground", new ColorUIResource(t.selection));
-        UIManager.put("List.selectionForeground", new ColorUIResource(t.text));
-        UIManager.put("Table.selectionBackground", new ColorUIResource(t.selection));
-        UIManager.put("Table.selectionForeground", new ColorUIResource(t.text));
-        UIManager.put("Table.gridColor", new ColorUIResource(t.line));
-        UIManager.put("TableHeader.background", new ColorUIResource(t.surfaceAlt));
-        UIManager.put("TableHeader.foreground", new ColorUIResource(t.muted));
-        UIManager.put("Button.background", new ColorUIResource(t.surface));
-        UIManager.put("ScrollBar.thumb", new ColorUIResource(t.line));
-        UIManager.put("ScrollBar.track", new ColorUIResource(t.background));
-        UIManager.put("ToolTip.background", new ColorUIResource(t.surface));
-        UIManager.put("ToolTip.foreground", new ColorUIResource(t.text));
+        for (String k : texts) {
+            UIManager.put(k, new ColorUIResource(theme.text));
+        }
+        UIManager.put("TextField.caretForeground", new ColorUIResource(theme.text));
+        UIManager.put("FormattedTextField.caretForeground", new ColorUIResource(theme.text));
+        UIManager.put("ComboBox.selectionBackground", new ColorUIResource(theme.selection));
+        UIManager.put("ComboBox.selectionForeground", new ColorUIResource(theme.text));
+        UIManager.put("List.selectionBackground", new ColorUIResource(theme.selection));
+        UIManager.put("List.selectionForeground", new ColorUIResource(theme.text));
+        UIManager.put("Table.selectionBackground", new ColorUIResource(theme.selection));
+        UIManager.put("Table.selectionForeground", new ColorUIResource(theme.text));
+        UIManager.put("Table.gridColor", new ColorUIResource(theme.line));
+        UIManager.put("TableHeader.background", new ColorUIResource(theme.surfaceAlt));
+        UIManager.put("TableHeader.foreground", new ColorUIResource(theme.muted));
+        UIManager.put("Button.background", new ColorUIResource(theme.surface));
+        UIManager.put("ScrollBar.thumb", new ColorUIResource(theme.line));
+        UIManager.put("ScrollBar.track", new ColorUIResource(theme.background));
+        UIManager.put("ToolTip.background", new ColorUIResource(theme.surface));
+        UIManager.put("ToolTip.foreground", new ColorUIResource(theme.text));
     }
 }

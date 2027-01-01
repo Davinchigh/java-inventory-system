@@ -47,20 +47,27 @@ Run the tests:
 
 ## How it's put together
 
+The longer write-up is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). In short, each layer has one job:
+
 ```
 src/main/java/com/benedict/inventory/
-  model/     Product, StockMovement      what a product is and the rules it follows
-  service/   Inventory                   the stock list and every change to it
-  storage/   CsvInventoryStore, Csv      saving to and loading from CSV
-  ui/        InventoryApp, dialogs       the Swing window
-             Theme, Ui                   the colour schemes and hand-drawn components
+  Main, SampleProducts                   start the app and seed the first-run catalogue
+  model/     Product, StockMovement,     what a product, a movement and a reorder line are
+             ReorderLine
+  service/   Inventory                   the stock list, every change, and every query
+  storage/   InventoryStore,             load and save; CSV files; the reorder report
+             CsvInventoryStore, Csv,
+             ReorderReportWriter
+  ui/        InventoryApp, dialogs,      the Swing window
+             SummaryCards, table
+             Theme, drawing widgets
 src/test/java/.../InventoryTests.java    tests with a tiny built-in harness
 ```
 
 A few decisions worth pointing out:
 
 * **Encapsulation.** `Product` only lets quantity change through `addStock` and `removeStock`, which validate the amount. Nothing else can set stock directly.
-* **One place for the rules.** The window never edits products itself. It calls `Inventory`, which validates, applies the change and records a `StockMovement`.
+* **One place for the rules.** The window never edits products itself. It calls `Inventory`, which validates, applies the change and records a `StockMovement`. Search, category and low-stock filters are answered there too.
 * **Money uses `BigDecimal`**, not `double`, so prices and totals don't pick up rounding errors.
 * **Safe saving.** Files are written to a temporary file first and then moved into place, so a crash mid-save can't corrupt your data.
 * **No dependencies.** Only the JDK, so it builds anywhere Java is installed.
@@ -68,5 +75,3 @@ A few decisions worth pointing out:
 ## Built by
 
 Benedict Frimpong Boateng. See more of my work on my [portfolio](https://benedict-frimpong-boateng.vercel.app) or connect on [LinkedIn](https://www.linkedin.com/in/benedict-frimpong-boateng-552490249/).
-
-AI coding assistants (Claude Code) helped with later improvements.

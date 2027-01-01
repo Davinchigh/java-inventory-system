@@ -7,10 +7,17 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Shows a list of products as table rows. */
+/**
+ * Shows a list of products as table rows.
+ *
+ * The table asks this model for cell values. Filtering happens in {@link com.benedict.inventory.service.Inventory}
+ * before the rows are set.
+ */
 class ProductTableModel extends AbstractTableModel {
 
-    private static final String[] COLUMNS = {"SKU", "Name", "Category", "In stock", "Reorder at", "Unit price", "Stock value", "Status"};
+    private static final String[] COLUMNS = {
+            "SKU", "Name", "Category", "In stock", "Reorder at", "Unit price", "Stock value", "Status"
+    };
 
     private List<Product> rows = new ArrayList<>();
 
@@ -23,21 +30,27 @@ class ProductTableModel extends AbstractTableModel {
         return rows.get(row);
     }
 
+    /** How many products are currently shown. */
     @Override
     public int getRowCount() {
         return rows.size();
     }
 
+    /** How many columns the stock table has. */
     @Override
     public int getColumnCount() {
         return COLUMNS.length;
     }
 
+    /** The heading for one column. */
     @Override
     public String getColumnName(int column) {
         return COLUMNS[column];
     }
 
+    /**
+     * The type of one column, so the sorter can order numbers and prices correctly.
+     */
     @Override
     public Class<?> getColumnClass(int column) {
         return switch (column) {
@@ -47,18 +60,22 @@ class ProductTableModel extends AbstractTableModel {
         };
     }
 
+    /**
+     * The value shown in one cell.
+     * Status text here is the plain wording; the coloured pill is drawn by the table renderer.
+     */
     @Override
     public Object getValueAt(int row, int column) {
-        Product p = rows.get(row);
+        Product product = rows.get(row);
         return switch (column) {
-            case 0 -> p.getSku();
-            case 1 -> p.getName();
-            case 2 -> p.getCategory();
-            case 3 -> p.getQuantity();
-            case 4 -> p.getReorderLevel();
-            case 5 -> p.getUnitPrice();
-            case 6 -> p.stockValue();
-            case 7 -> p.getQuantity() == 0 ? "Out of stock" : p.isLowStock() ? "Low stock" : "OK";
+            case 0 -> product.getSku();
+            case 1 -> product.getName();
+            case 2 -> product.getCategory();
+            case 3 -> product.getQuantity();
+            case 4 -> product.getReorderLevel();
+            case 5 -> product.getUnitPrice();
+            case 6 -> product.stockValue();
+            case 7 -> product.getQuantity() == 0 ? "Out of stock" : product.isLowStock() ? "Low stock" : "OK";
             default -> "";
         };
     }
