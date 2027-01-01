@@ -75,5 +75,3 @@ A few decisions worth pointing out:
 ## Built by
 
 Benedict Frimpong Boateng. See more of my work on my [portfolio](https://benedict-frimpong-boateng.vercel.app) or connect on [LinkedIn](https://www.linkedin.com/in/benedict-frimpong-boateng-552490249/).
-
-AI coding assistants (Claude Code) helped with later improvements.
