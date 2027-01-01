@@ -1,7 +1,7 @@
 package com.benedict.inventory.ui;
 
 import com.benedict.inventory.model.Product;
-import com.benedict.inventory.service.Inventory.ReorderLine;
+import com.benedict.inventory.model.ReorderLine;
 import com.benedict.inventory.service.Inventory;
 
 import javax.swing.JLabel;

@@ -1,7 +1,7 @@
 package com.benedict.inventory.storage;
 
 import com.benedict.inventory.model.Product;
-import com.benedict.inventory.service.Inventory.ReorderLine;
+import com.benedict.inventory.model.ReorderLine;
 
 import java.io.IOException;
 import java.math.BigDecimal;

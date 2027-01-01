@@ -1,6 +1,7 @@
 package com.benedict.inventory.service;
 
 import com.benedict.inventory.model.Product;
+import com.benedict.inventory.model.ReorderLine;
 import com.benedict.inventory.model.StockMovement;
 import com.benedict.inventory.model.StockMovement.Type;
 
@@ -195,13 +196,6 @@ public class Inventory {
             int quantity = Math.max(target - p.getQuantity(), 1);
             return new ReorderLine(p, quantity, p.getUnitPrice().multiply(BigDecimal.valueOf(quantity)));
         }).toList();
-    }
-
-    /**
-     * One line of a reorder plan.
-     * Kept here for this step so existing callers still compile; the next change moves it to the model.
-     */
-    public record ReorderLine(Product product, int quantity, BigDecimal cost) {
     }
 
     /**

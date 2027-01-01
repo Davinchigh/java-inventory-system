@@ -3,7 +3,9 @@ package com.benedict.inventory;
 import com.benedict.inventory.model.Product;
 import com.benedict.inventory.model.StockMovement;
 import com.benedict.inventory.service.Inventory;
+import com.benedict.inventory.service.InventorySnapshot;
 import com.benedict.inventory.storage.CsvInventoryStore;
+import com.benedict.inventory.storage.ReorderReportWriter;
 
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -24,6 +26,10 @@ public final class InventoryTests {
     private static final List<String> failures = new ArrayList<>();
     private static int passed;
 
+    /**
+     * Runs every test and exits with a failure code if any check fails.
+     * {@code test.sh} and CI both call this entry point.
+     */
     public static void main(String[] args) throws Exception {
         run("SKU is stored in upper case and identifies the product", InventoryTests::skuIdentity);
         run("Stock in and out change quantity and history", InventoryTests::stockInAndOut);
@@ -37,6 +43,8 @@ public final class InventoryTests {
         run("Stock value is grouped by category, largest first", InventoryTests::valueByCategory);
         run("Reorder plan tops low stock up to twice the reorder level", InventoryTests::reorderPlan);
         run("Reorder plan exports as CSV with a total", InventoryTests::reorderCsv);
+        run("Table filter combines search, category and low stock", InventoryTests::matching);
+        run("Restore puts back products and history without new movements", InventoryTests::restoreSnapshot);
 
         System.out.println();
         System.out.println(passed + " passed, " + failures.size() + " failed");
@@ -195,11 +203,36 @@ public final class InventoryTests {
         Inventory inv = new Inventory(FIXED);
         inv.addProduct(new Product("A", "Toner, black", "Printing", 3, 5, new BigDecimal("400.00")));
         Path file = Files.createTempFile("reorder", ".csv");
-        CsvInventoryStore.writeReorderPlan(file, inv.reorderPlan());
+        ReorderReportWriter.write(file, inv.reorderPlan());
         List<String> lines = Files.readAllLines(file);
         check(lines.size() == 3, "header, one line and a total expected, got " + lines.size());
         check(lines.get(1).contains("\"Toner, black\""), "names with commas should be quoted: " + lines.get(1));
         check(lines.get(2).endsWith("2800.00"), "total should be 2800.00: " + lines.get(2));
         Files.deleteIfExists(file);
+    }
+
+    private static void matching() {
+        Inventory inv = new Inventory(FIXED);
+        inv.addProduct(new Product("STA-1", "Exercise book", "Stationery", 2, 5, BigDecimal.ONE));
+        inv.addProduct(new Product("STA-2", "Pens", "Stationery", 20, 5, BigDecimal.ONE));
+        inv.addProduct(new Product("ELE-1", "Calculator", "Electronics", 1, 5, BigDecimal.ONE));
+
+        check(inv.matching("sta", "Stationery", false).size() == 2, "search and category together");
+        check(inv.matching("", "Stationery", true).stream().map(Product::getSku).toList().equals(List.of("STA-1")),
+                "low stock only should keep the empty stationery item");
+        check(inv.matching("calc", null, false).size() == 1, "blank category should mean every category");
+        check(inv.matching("  ", null, false).size() == 3,
+                "blank search and no category should return everything");
+    }
+
+    private static void restoreSnapshot() {
+        Inventory original = new Inventory(FIXED);
+        original.addProduct(product("P1", 4, 1, "2"));
+        original.stockIn("P1", 1, "Delivery");
+
+        Inventory loaded = new Inventory(FIXED);
+        loaded.restore(new InventorySnapshot(original.all(), original.history()));
+        check(loaded.find("P1").orElseThrow().getQuantity() == 5, "quantity should survive restore");
+        check(loaded.history().size() == 2, "history should be restored as-is, without a new movement");
     }
 }

@@ -150,12 +150,4 @@ public class CsvInventoryStore implements InventoryStore {
         Files.write(temp, lines, StandardCharsets.UTF_8);
         Files.move(temp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
     }
-
-    /**
-     * Writes a reorder plan as a CSV a supplier or a spreadsheet can read.
-     * Kept so existing callers still compile while the writer moves to its own class.
-     */
-    public static void writeReorderPlan(Path file, List<Inventory.ReorderLine> plan) throws IOException {
-        ReorderReportWriter.write(file, plan);
-    }
 }
